@@ -1,62 +1,19 @@
 <!DOCTYPE html>
-<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Look1m Store</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Look1m Store</title>
 <style>
-:root{--a:#4f9dff;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;background:#171819;color:#eee;font:15px system-ui,sans-serif}
-main{max-width:520px;margin:auto;padding:16px}
-.box{background:#202224;border:1px solid #303336;border-radius:10px;padding:14px;margin:12px 0}
-input,textarea,select{width:100%;margin:5px 0;padding:11px;background:#17181a;color:#eee;border:1px solid #393c40;border-radius:7px;font:inherit}
-button,.btn{background:var(--a);color:#111;border:0;border-radius:7px;padding:10px 14px;margin:4px 0;font-weight:600;text-decoration:none;display:inline-block}
-nav{display:flex;gap:6px;overflow-x:auto}nav button{background:#26282b;color:#ddd;white-space:nowrap}nav button.on{background:var(--a);color:#111}
-.dot{width:26px;height:26px;border-radius:50%;margin-right:6px;padding:0}
-h1{font-size:22px}small{color:#9a9ea3}img{max-width:100%}
-</style></head><body><main id="app"></main>
-<script>
-const $=i=>document.getElementById(i),v=i=>$(i).value.trim();
-const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-let db={users:[],products:[{n:"Sample Product",p:50,keys:[]}],deps:[],color:"#4f9dff"};
-try{db=JSON.parse(localStorage.shop)||db}catch(e){}
-let me=null,page="Dashboard";
-const save=()=>{try{localStorage.shop=JSON.stringify(db)}catch(e){}};
-const box=h=>`<div class="box">${h}</div>`;
-function draw(){
- document.documentElement.style.setProperty("--a",db.color);
- const dots=["#4f9dff","#e5484d","#e9c04a","#4cd48a","#ec5fa8","#a98bff"].map(c=>`<button class="dot" aria-label="theme" style="background:${c}" onclick="db.color='${c}';save();draw()"></button>`).join("");
- if(!me){$("app").innerHTML=box(`<h1>Look1m Store</h1><small>Demo: asli password mat daalo</small><input id="u" placeholder="Username"><input id="pw" type="password" placeholder="Password"><input id="ref" placeholder="Referral code (optional)"><button onclick="login()">Login</button> <button onclick="reg()">Register</button>`)+dots;return}
- const tabs=["Dashboard","Deposit","Buy Keys","My Keys","History","Refer and Earn","My Resellers","Password","Support"];if(me.admin)tabs.push("Admin");
- let h="";
- if(page=="Dashboard")h=box(`<h1>Balance ₹${me.bal}</h1>Keys kharide: ${me.keys.length}`);
- if(page=="Deposit")h=box(`<img src="qr.jpg" alt="qr.jpg add karo" width="220"><input id="amt" type="number" placeholder="Amount"><input id="utr" placeholder="UPI transaction ID"><button onclick="dep()">Request bhejo</button>`);
- if(page=="Buy Keys")h=db.products.map((p,i)=>box(`<b>${esc(p.n)}</b><br>₹${p.p}, stock ${p.keys.length}<br><button onclick="buy(${i})">Kharido</button>`)).join("");
- if(page=="My Keys")h=box(me.keys.map(esc).join("<br>")||"Abhi koi key nahi. Buy Keys se kharido.");
- if(page=="History")h=box((me.log||[]).map(esc).join("<br>")||"Abhi koi kharidari nahi");
- if(page=="Refer and Earn")h=box(`Aapka referral code: <b>${esc(me.u)}</b><br><small>Dost register karte waqt ye code daale</small>`);
- if(page=="My Resellers")h=box(db.users.filter(x=>x.ref==me.u).map(x=>esc(x.u)).join("<br>")||"Abhi koi nahi. Apna referral code share karo.");
- if(page=="Password")h=box(`<input id="np" type="password" placeholder="Naya password"><button onclick="chp()">Badlo</button>`);
- if(page=="Support")h=box(`Madad chahiye?<br><a class="btn" href="https://t.me/look1m">Telegram par message karo</a>`);
- if(page=="Admin")h=box(`<b>Naya product</b><input id="pn" placeholder="Naam"><input id="pp" type="number" placeholder="Price"><button onclick="addP()">Add</button>`)
- +box(`<b>Stock add karo</b><select id="ps">${db.products.map((p,i)=>`<option value="${i}">${esc(p.n)}</option>`).join("")}</select><textarea id="ks" placeholder="Ek line mein ek key"></textarea><button onclick="addK()">Add stock</button>`)
- +box(`<b>Deposit requests</b>`+(db.deps.map((d,i)=>`<p>${esc(d.u)}: ₹${d.a}, ID ${esc(d.t)} <button onclick="ok(${i})">Approve</button></p>`).join("")||"<p>Koi request nahi</p>"));
- $("app").innerHTML=`<h1>Look1m Store</h1><nav>${tabs.map(t=>`<button class="${t==page?'on':''}" onclick="page='${t}';draw()">${t}</button>`).join("")}</nav>${h}<button onclick="me=null;draw()">Logout</button><p>${dots}</p>`;
-}
-function reg(){const u=v("u"),p=v("pw");if(!u||p.length<4)return alert("Username aur 4+ akshar ka password daalo");if(db.users.some(x=>x.u==u))return alert("Username pehle se hai");me={u,p,ref:v("ref"),bal:0,keys:[],admin:!db.users.length};db.users.push(me);save();page="Dashboard";draw()}
-function login(){me=db.users.find(x=>x.u==v("u")&&x.p==v("pw"))||null;if(!me)return alert("Username ya password galat");page="Dashboard";draw()}
-function chp(){const p=v("np");if(p.length<4)return alert("4+ akshar daalo");me.p=p;save();alert("Password badal gaya");draw()}
-function dep(){const a=+v("amt"),t=v("utr");if(!(a>0)||!t)return alert("Amount aur transaction ID daalo");db.deps.push({u:me.u,a,t});save();alert("Request bhej di");draw()}
-function ok(i){const d=db.deps.splice(i,1)[0];db.users.find(x=>x.u==d.u).bal+=d.a;save();draw()}
-function buy(i){const p=db.products[i];if(!p.keys.length)return alert("Stock khatam");if(me.bal<p.p)return alert("Balance kam hai, Deposit karo");me.bal-=p.p;me.keys.push(p.n+": "+p.keys.shift());(me.log=me.log||[]).push(new Date().toLocaleDateString()+" "+p.n+" ₹"+p.p);save();page="My Keys";draw()}
-function addP(){const n=v("pn"),p=+v("pp");if(!n||!(p>0))return alert("Naam aur price daalo");db.products.push({n,p,keys:[]});save();draw()}
-function addK(){const p=db.products[v("ps")];p.keys.push(...v("ks").split("\n").map(s=>s.trim()).filter(Boolean));save();draw()}
-draw();
-</script></body></html>
-<style>
-main:not(:has(nav)){max-width:380px;padding-top:14vh}
-main:has(nav){max-width:900px;display:grid;grid-template-columns:125px minmax(0,1fr);column-gap:12px;align-content:start}
-main:has(nav)>*{grid-column:2}
-main:has(nav)>h1{grid-column:1/-1}
-main>nav{grid-column:1;grid-row:2/span 20;flex-direction:column;align-self:start}
-nav button{text-align:left;background:none}
+body{background:#171819;color:#eee;font:16px system-ui,sans-serif;max-width:480px;margin:auto;padding:16px}
+div div{background:#222426;border-radius:10px;padding:14px;margin:12px 0}
+a{color:#4f9dff}
 </style>
+<h1>Look1m Store</h1>
+<div id="list">Loading...</div>
 <script>
-if(!db.users.some(x=>x.u=="look1m")){db.users.push({u:"look1m",p:"1234",bal:0,keys:[],admin:true});save()}
+const list=document.getElementById("list");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+fetch("https://hlcbnhlesodvchbhloqd.supabase.co/rest/v1/products?select=*&order=id",{headers:{apikey:"sb_publishable_p4WZPWy1BOExRuFfFt9Yyg_Ej71b7E8"}})
+.then(r=>{if(!r.ok)throw r.status;return r.json()})
+.then(a=>{list.innerHTML=a.map(p=>`<div><b>${esc(p.name)}</b><br>₹${p.price}<br>`+(p.stock>0?`Stock: ${p.stock}<br><a href="https://t.me/look1m?text=${encodeURIComponent("Order: "+p.name)}">Order karo</a>`:"Out of stock")+`</div>`).join("")||"Abhi koi product nahi"})
+.catch(e=>{list.textContent="Products load nahi hue: "+e});
 </script>
