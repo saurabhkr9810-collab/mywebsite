@@ -1,0 +1,4 @@
+[
+ {"name":"T-Shirt","price":299,"stock":5,"featured":true},
+ {"name":"Cap","price":149,"stock":3,"featured":false}
+]
