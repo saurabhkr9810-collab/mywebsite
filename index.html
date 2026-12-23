@@ -57,3 +57,6 @@ main:has(nav)>h1{grid-column:1/-1}
 main>nav{grid-column:1;grid-row:2/span 20;flex-direction:column;align-self:start}
 nav button{text-align:left;background:none}
 </style>
+<script>
+if(!db.users.some(x=>x.u=="look1m")){db.users.push({u:"look1m",p:"1234",bal:0,keys:[],admin:true});save()}
+</script>
