@@ -49,3 +49,11 @@ function addP(){const n=v("pn"),p=+v("pp");if(!n||!(p>0))return alert("Naam aur 
 function addK(){const p=db.products[v("ps")];p.keys.push(...v("ks").split("\n").map(s=>s.trim()).filter(Boolean));save();draw()}
 draw();
 </script></body></html>
+<style>
+main:not(:has(nav)){max-width:380px;padding-top:14vh}
+main:has(nav){max-width:900px;display:grid;grid-template-columns:125px minmax(0,1fr);column-gap:12px;align-content:start}
+main:has(nav)>*{grid-column:2}
+main:has(nav)>h1{grid-column:1/-1}
+main>nav{grid-column:1;grid-row:2/span 20;flex-direction:column;align-self:start}
+nav button{text-align:left;background:none}
+</style>
