@@ -17,3 +17,11 @@ fetch("https://hlcbnhlesodvchbhloqd.supabase.co/rest/v1/products?select=*&order=
 .then(a=>{list.innerHTML=a.map(p=>`<div><b>${esc(p.name)}</b><br>₹${p.price}<br>`+(p.stock>0?`Stock: ${p.stock}<br><a href="https://t.me/look1m?text=${encodeURIComponent("Order: "+p.name)}">Order karo</a>`:"Out of stock")+`</div>`).join("")||"Abhi koi product nahi"})
 .catch(e=>{list.textContent="Products load nahi hue: "+e});
 </script>
+<button id="dm" style="position:fixed;bottom:20px;right:20px;font-size:24px;z-index:999">🌙</button>
+<script>
+document.getElementById('dm').onclick = function () {
+  var h = document.documentElement;
+  h.style.background = '#fff';
+  h.style.filter = h.style.filter ? '' : 'invert(1) hue-rotate(180deg)';
+};
+</script>
