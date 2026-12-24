@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock</title>
+<h2>Stock List</h2>
+<input id="n" placeholder="Item name">
+<input id="q" type="number" min="0" placeholder="Qty">
+<button onclick="add()">Add</button>
+<ul id="l"></ul>
+<script>
+var s = JSON.parse(localStorage.getItem('stock') || '[]');
+function show() {
+  l.innerHTML = '';
+  s.forEach(function (x, i) {
+    var li = document.createElement('li');
+    var b = document.createElement('button');
+    li.textContent = x.n + ' : ' + x.q + ' ';
+    b.textContent = 'Delete';
+    b.onclick = function () { s.splice(i, 1); save(); };
+    li.appendChild(b);
+    l.appendChild(li);
+  });
+}
+function save() {
+  localStorage.setItem('stock', JSON.stringify(s));
+  show();
+}
+function add() {
+  if (!n.value || !q.value) return;
+  s.push({n: n.value, q: q.value});
+  n.value = q.value = '';
+  save();
+}
+show();
+</script>
